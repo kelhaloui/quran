@@ -44,23 +44,67 @@ function head(back){
  '<div class="row">'+(view==='saved'?'':btn('saved','My practice'+(state.saved.length?' ('+state.saved.length+')':''),'bookmark'))+
  (view==='settings'?btn('home','Home','home'):btn('settings','<span class="label">Grown-ups</span>','tune','icon-only','aria-label="Grown-ups"'))+'</div></header>';
 }
-function foot(){return '<footer class="foot"><span class="keys-help">Arrows to move &nbsp; · &nbsp; OK to choose &nbsp; · &nbsp; Back to return</span><span>Qur’an text by <a href="https://tanzil.net/" target="_blank" rel="noopener noreferrer">Tanzil Project</a></span></footer>';}
+function shortcuts(){
+ // Entries are shared by the physical keys and visible touch targets.
+ var red=['back','Back'],green=['active','Open'],yellow=['saved','My practice'],blue=['library','All surahs'];
+ switch(view){
+ case 'home':red=['apps','My apps'];yellow=['quick-83','Al-Mutaffifin'];break;
+ case 'library':yellow=[page===0?'last':'prevPage',page===0?'Last page':'Previous page'];blue=[page===4?'first':'nextPage',page===4?'First page':'Next page'];break;
+ case 'pick':green=selection.length?['runSelected','Read selected']:['run','Start reading'];yellow=selection.length?['saveSelected','Save selection']:['begin','From ayah 1'];break;
+ case 'read':green=['read','I’ve read it!'];yellow=['listen',playing?'Stop':'Listen'];break;
+ case 'reward':green=['next',nextRef()?'Next ayah':reviewing?'My practice':series.length?'Choose ayahs':'Choose surah'];yellow=['replay','Replay'];break;
+ case 'settings':green=['back','Done'];yellow=['repeat',state.repeat===3?'Listen once':'Repeat 3 times'];break;
+ case 'saved':yellow=state.saved.length?['reviewAll','Read all']:['quick-83','Al-Mutaffifin'];break;
+ }
+ return [red,green,yellow,blue];
+}
+var currentChoice='';
+function bar(){
+ var names=['Red','Green','Yellow','Blue'];
+ return '<nav aria-label="Remote shortcuts" class="shortcuts">'+shortcuts().map(function(item,i){
+  return btn('remote-'+i,'<span class="lamp" aria-hidden="true"></span><span class="sr-only">'+names[i]+' · </span><span class="keyname">'+item[1]+'</span>','','remote-key key-'+i,'title="'+names[i]+' button or '+(i+1)+'"');
+ }).join('')+'</nav>';
+}
+function remoteAction(i){
+ var item=shortcuts()[i];
+ if(!item)return;
+ if(item[0]==='active'){
+  var choice=document.activeElement;
+  if(!choice || !choice.getAttribute || !choice.getAttribute('data-action') || choice.classList.contains('remote-key'))choice=root.querySelector('[data-action="'+currentChoice+'"]');
+  if(choice&&!choice.disabled && !choice.classList.contains('remote-key'))choice.click();
+  return;
+ }
+ act(item[0]);
+}
+function remoteListen(on){
+ var label=root.querySelector('.key-2 .keyname');if(label)label.textContent=on?'Stop':'Listen';
+}
+function foot(){return '<footer class="foot">'+bar()+'<span>Qur’an text by <a href="https://tanzil.net/" target="_blank" rel="noopener noreferrer">Tanzil Project</a></span></footer>';}
+
 function display(screen,html,id,keep){
  var y=window.scrollY;
+ if(view==='home'&&screen!=='home'&&location.protocol!=='file:'){
+   try{if(!history.state||!history.state.screen)history.pushState({screen:true},'',location.href);}catch(e){}
+ }
  stopSound();game.stop();view=screen;document.body.className=(screen==='reward'||screen==='home')?screen:'screen-'+screen;
- root.innerHTML=screen==='reward'?html:head(screen!=='home')+html+foot();
+ currentChoice=id||'';
+ root.innerHTML=screen==='reward'?html.replace(/<\/div>$/,function(){return bar()+'</div>'; }):head(screen!=='home')+html+foot();
  el('note').hidden=true;
  if(id)focus(id);
  window.scrollTo(0,keep?y:0);
  if(document.documentElement.classList.contains('keys') && document.activeElement!==document.body){var r=document.activeElement.getBoundingClientRect();if(r.top<4||r.bottom>innerHeight-4)document.activeElement.scrollIntoView({block:'nearest'});}
 }
 function home(){
- series=[];step=0;reads=0;var s=current();
+ series=[];step=0;reads=0;reviewing=false;var s=current();
+ var recent=state.stars.length>0||ayah()>1||state.c!==86;
  display('home','<main class="hero"><div class="eyebrow">'+icon('spark')+' Juz Amma · 37 surahs</div>'+
- '<h1>The Star<br><em>Journey</em></h1><p class="lesson-meta">'+esc(roman(s))+' <span>· &nbsp;Ayah '+ayah()+' of '+s.verses.length+'</span></p>'+
- '<div class="actions">'+btn('start',state.stars.length||ayah()>1?'Continue':'Start reading','play','main')+btn('library','Choose surah','book')+'</div>'+
- '<div class="stats">'+icon('star')+' <b>'+state.stars.length+' / 564</b> reading stars</div></main>','start');game.idle(s.id,ayah());
+ '<h1>The Star<br><em>Journey</em></h1><h2 class="pick-label">Choose a surah</h2>'+
+ '<div class="actions featured">'+btn('quick-83','Al-Mutaffifin','','main')+btn('quick-86','At-Tariq')+btn('library','All 37 surahs','book')+'</div>'+
+ (recent?btn('start','Continue '+esc(roman(s))+' · Ayah '+ayah(),'play','resume'):'')+
+ '<div class="stats">'+icon('star')+' <b>'+state.stars.length+' / 564</b> reading stars</div></main>',recent?'start':'quick-83');
+ game.idle(s.id,ayah());
 }
+
 function showLibrary(p,which){
  page=Math.max(0,Math.min(4,p));var html=chapters.slice(page*8,page*8+8).map(function(s){
  var count=tally(s.id);
@@ -80,6 +124,7 @@ function drawPicker(focusId){
 }
 function record(c,n){state.c=c;state.progress[c]=n;save();}
 function beginAt(c,n,queue){
+ if(returnFromLibrary==='read')returnFromLibrary='home';
  reviewing=view==='saved';series=queue||[];step=0;reads=0;record(c,n);reading();
 }
 function saved(){
@@ -115,7 +160,7 @@ function drawReader(prefer){
 }
 function addSaved(r){if(state.saved.indexOf(r)<0)state.saved.push(r);save();}
 function stopSound(){
- playing=false;playToken++;clearTimeout(audioTimer);voice.onended=voice.onerror=voice.onplaying=null;
+ if(playing)remoteListen(false);playing=false;playToken++;clearTimeout(audioTimer);voice.onended=voice.onerror=voice.onplaying=null;
  voice.pause();voice.removeAttribute('src');voice.load();
  var b=root.querySelector('[data-action="listen"]');if(b)b.innerHTML=icon('sound')+(state.repeat===3?'Listen 3 times':'Listen');
 }
@@ -124,7 +169,7 @@ function listen(){
  if(playing){stopSound();return;}
  var s=current(),i=ayah(),queue=[],token=++playToken,idx=0,b=root.querySelector('[data-action="listen"]');
  for(var k=0;k<state.repeat;k++){if(linked&&i>1)queue.push(i-1);queue.push(i);}
- playing=true;
+ playing=true;remoteListen(true);
  function start(second){
    if(token!==playToken)return;
    var n=queue[idx],ended=false;
@@ -160,7 +205,10 @@ function act(id){
  case 'home':home();break;
  case 'back':back();break;
  case 'start':beginAt(state.c,ayah());break;
- case 'library':returnFromLibrary=view==='saved'?'saved':'home';showLibrary(Math.floor((state.c-78)/8),'choose-'+state.c);break;
+ case 'library':returnFromLibrary=view==='saved'?'saved':view==='read'?'read':'home';showLibrary(0,'choose-83');break;
+ case 'quick':page=Math.floor((arg-78)/8);choose(arg,'home');break;
+ case 'remote':remoteAction(arg);break;
+ case 'apps':window.location.href='https://kelhaloui.github.io/';break;
  case 'saved':saved();break;
  case 'settings':returnFromSettings=view;settings();break;
  case 'repeat':state.repeat=state.repeat===1?3:1;save();settings('repeat');break;
@@ -231,15 +279,28 @@ function move(dx,dy){
  });
  if(best){best.focus();var rect=best.getBoundingClientRect();if(rect.top<12||rect.bottom>innerHeight-12)best.scrollIntoView({block:'center'});}
 }
+root.addEventListener('focusin',function(e){
+ var target=e.target, id=target.getAttribute && target.getAttribute('data-action');
+ if(id && id.indexOf('remote-')!==0)currentChoice=id;
+});
+document.addEventListener('keydown',function(e){
+ if(e.target && (e.target.tagName==='INPUT' || e.target.tagName==='TEXTAREA'))return;
+ var idx=window.remoteColour(e);
+ if(idx===-1)return;
+ document.documentElement.classList.add('keys');
+ e.preventDefault();e.stopImmediatePropagation();
+ if(!e.repeat)remoteAction(idx);
+},true);
 document.addEventListener('keydown',function(e){
  var code=e.key,k=e.keyCode||e.which||({Left:37,ArrowLeft:37,Right:39,ArrowRight:39,Up:38,ArrowUp:38,Down:40,ArrowDown:40,Esc:27,Escape:27,Backspace:8,Return:13,OK:13})[code],field=e.target.tagName==='INPUT';
  if(e.altKey||e.metaKey||e.ctrlKey)return;
  if(field && (k===37||k===39||k===8))return;
  if(k===27||k===8||code==='GoBack'||code==='Back'||code==='BrowserBack'||k===10009||k===461){
-  if(view!=='home'){e.preventDefault();if(!e.repeat)back();}return;
+  if(view!=='home'){e.preventDefault();if(!e.repeat)back();}else if(location.protocol==='https:'){e.preventDefault();if(!e.repeat)act('apps');}return;
  }
  if(k>=37&&k<=40){document.documentElement.classList.add('keys');e.preventDefault();move(k===39?1:k===37?-1:0,k===40?1:k===38?-1:0);}
  if(k===13||code==='Return'||code==='Enter'||code==='Select'||code==='OK'){
+  document.documentElement.classList.add('keys');
   if(field){e.preventDefault();focus('repeat');return;}
   if(document.activeElement && document.activeElement.tagName==='BUTTON'){e.preventDefault();if(!e.repeat)document.activeElement.click();}
  }
@@ -247,9 +308,10 @@ document.addEventListener('keydown',function(e){
 document.addEventListener('pointerdown',function(){document.documentElement.classList.remove('keys');});
 document.addEventListener('visibilitychange',function(){if(document.hidden&&playing)stopSound();});
 if(location.protocol==='https:'||location.hostname==='127.0.0.1'){
- try{history.replaceState({landing:true},'',location.href);history.pushState({screen:true},'',location.href);
- window.addEventListener('popstate',function(){if(view!=='home'){history.pushState({screen:true},'',location.href);back();}});}catch(e){}
+ try{history.replaceState({landing:true},'',location.href);
+ window.addEventListener('popstate',function(){if(view!=='home'){back();if(view!=='home' && (!history.state||!history.state.screen))history.pushState({screen:true},'',location.href);}else if(history.state&&history.state.landing){history.back();}});}catch(e){}
 }
+document.documentElement.classList.add('keys');
 home();
 if('serviceWorker' in navigator && location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(function(){});
 }());

@@ -1,6 +1,6 @@
 /* Only the app shell, fonts and text are cached. Recitation is streamed on request. */
-const CACHE = 'star-journey-v1-20261213-01';
-const files = ['./','./icon.svg','./app.js','./style.css','./scenes.js','./verses.js','./manifest.webmanifest','./nunito.woff2','./quran.woff2','./NOTICE.txt','./OFL-Amiri.txt','./OFL-Nunito.txt'];
+const CACHE = 'star-journey-v1-20261213-02';
+const files = ['./','./icon.svg','./app.js','./colours.js','./style.css','./scenes.js','./verses.js','./manifest.webmanifest','./nunito.woff2','./quran.woff2','./NOTICE.txt','./OFL-Amiri.txt','./OFL-Nunito.txt'];
 const urls = files.map(file => new URL(file,self.registration.scope).href);
 self.addEventListener('install',event=>event.waitUntil(
   caches.open(CACHE).then(cache=>cache.addAll(urls.map(url=>new Request(url,{cache:'reload'})))).then(()=>self.skipWaiting())
