@@ -1,28 +1,41 @@
-# The Star Journey
+# Little Ayah · The Star Journey 2.0
 
-[Play The Star Journey](https://kelhaloui.github.io/quran/) · [Open the Arabic flashcards](https://kelhaloui.github.io/ayah/)
+[Open the Qur’an app](https://kelhaloui.github.io/quran/) · [My apps](https://kelhaloui.github.io/) · [Guide for families and sources](LEARNING.md) · [Release notes](CHANGELOG.md)
 
-Choose a surah from Juz Amma, listen to an ayah, then try it from memory. Tap **Next word** to get a hint. After reading aloud to a grown-up, choose **I’ve read it!** for an animated discovery. Each ayah can earn one star. The game never records or grades speech.
+Practise all 37 surahs of Juz Amma in short, connected passages. The first screen opens Al-Mutaffifin for a new reader. Choose the picture at the top to switch between four readers on the same TV. **Grown-ups** sets the nickname, listening speed, repetitions and maximum part size for the current reader.
 
-There are 37 surahs, 564 ayahs and 24 animated adventures. Skies vary by surah and the scenery changes from verse to verse. These imaginary rewards are separate from the meaning of the text.
+## A child’s first turn
 
-## Practice
+1. Choose **Start listening**. Read along as each ayah lights up. **Copy me** leaves a pause after each recording so you can repeat it aloud.
+2. Choose **Your turn**. Hear the earlier ayah, then try to say what comes next. If you need help, choose **First word**. You can ask for the next word as well.
+3. Choose **Check** to see and hear both ayahs. Choose **Try again** to hide the answer, or go on to the next pair.
+4. Recite the whole part from memory and check it. Choose **Next part**, **From the start** or **Finish for today**. The end of one part begins the next.
 
-- Select any group of ayahs and read them in order or save them to **My practice**. Asking for a hint saves that ayah too.
-- Select **Link with previous** to see and hear two consecutive ayahs together.
-- Open **Grown-ups** to repeat each recording three times, set a local nickname or start with the words hidden.
-- On a TV, bookmark [My apps](https://kelhaloui.github.io/) in the browser. Use the arrows and OK, or select **Check remote** to test which colour keys reach the page. On some TVs the browser reserves these buttons. The number keys 1 to 4 provide the same shortcuts in colour order.
-- From the game’s start screen, red returns to My apps, green opens the focused choice, yellow opens Al-Mutaffifin and blue opens all 37 surahs. In the surah list, use yellow and blue to turn pages. While reading, yellow plays or stops the audio, green finishes the ayah, red goes back and blue opens the list. Follow the labels at the bottom of each screen.
-- Progress and preferences stay in the current browser. Names and progress are never sent to the server. Browsers with service worker support can cache the game after the first visit. Listening needs internet access.
+## TV controls
 
-## Sources and credits
+The coloured dots on each screen match the remote. The arrows and OK always work. Numbers 1 to 4 are alternatives if the browser reserves colour keys. Use **Check remote** on [My apps](https://kelhaloui.github.io/) to check the TV.
 
-The Arabic text comes from the [Tanzil Project](https://tanzil.net/), Uthmani 1.1. The unnumbered opening is stored separately for each surah. Chapter names and metadata come from [Tanzil metadata](https://tanzil.net/docs/Quran_Metadata). See [NOTICE.txt](NOTICE.txt) for the copyright and usage terms. The text was cross-checked against Quran.ai’s Uthmani Hafs edition for all 564 verses.
+| Button | Home | During practice |
+| --- | --- | --- |
+| 🔴 Red or 1 | My apps | Back |
+| 🟢 Green or 2 | Start or continue | Check or move on |
+| 🟡 Yellow or 3 | My review | Listen or stop |
+| 🔵 Blue or 4 | All 37 surahs | Copy, reveal a clue or retry |
 
-Recorded recitation by Sheikh Mahmoud Khalil Al-Husary streams from [EveryAyah](https://everyayah.com/data/Husary_128kbps/) or [Al Quran Cloud](https://alquran.cloud/). Audio stays on the providers’ servers. Selecting Listen contacts a provider for the chosen verse.
+**Whole surah** has three views. Use green to switch between the full text, opening words and hidden words. Yellow plays from the highlighted ayah. **Practise here** opens the short part containing it. In **My review**, try an opening with the preceding ayah as a cue. **Save** adds a bookmark. A star beside **My review** means something is due today.
 
-Amiri Quran and Nunito are distributed under the SIL Open Font License. See [Amiri](OFL-Amiri.txt) and [Nunito](OFL-Nunito.txt).
+## Progress and privacy
 
-## Hosting
+The first reader inherits the previous edition’s last place, saved ayahs, reading stars, nickname and repeat preference in the same browser. The original data stays intact. Keep the same address and browser storage. Profiles are local and do not sync. The app never asks for a microphone. The child checks their own recitation and stars count practice. Ask a knowledgeable teacher to listen regularly.
 
-The app consists of static files and uses no package manager. Serve this directory over HTTP for development. Use HTTPS for the offline cache. Change the cache version in `sw.js` with each release so existing browsers pick up the new files.
+The text can be cached after a successful online visit in browsers that support service workers. Listening requires an internet connection. Recitation files are requested from the audio providers as needed.
+
+## Sources
+
+- The verbatim Arabic text is from the [Tanzil Project](https://tanzil.net/), Uthmani 1.1. Each surah has a separate unnumbered opening. All 564 ayahs were cross-checked with the Quran.ai Uthmani Hafs edition. See [NOTICE.txt](NOTICE.txt) and [Tanzil metadata](https://tanzil.net/docs/Quran_Metadata).
+- Sheikh Mahmoud Khalil Al-Husary’s recordings stream from [EveryAyah](https://everyayah.com/data/Husary_128kbps/) with [Al Quran Cloud](https://alquran.cloud/) as backup. Verse boundaries and recorded pauses are preserved.
+- Amiri Quran and Nunito use the SIL Open Font License. See [Amiri](OFL-Amiri.txt) and [Nunito](OFL-Nunito.txt).
+
+## Testing
+
+Serve this folder as a static site. No dependencies or login are required. With Node.js 22 or later, run `node --test tests/*.test.cjs`. The tests cover the text hash and cue prefixes, all 527 neighbouring pairs, remote navigation, separate readers, saved progress, calendar reviews and audio behaviour using mock media. Change the service worker cache identifier whenever the published files change.

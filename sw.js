@@ -1,12 +1,12 @@
 /* Only the app shell, fonts and text are cached. Recitation is streamed on request. */
-const CACHE = 'star-journey-v1-20261213-02';
-const files = ['./','./icon.svg','./app.js','./colours.js','./style.css','./scenes.js','./verses.js','./manifest.webmanifest','./nunito.woff2','./quran.woff2','./NOTICE.txt','./OFL-Amiri.txt','./OFL-Nunito.txt'];
+const CACHE = 'star-journey-v2-2.0.0-01';
+const files = ['./','./icon.svg','./app.js','./plan.js','./recite.js','./colours.js','./style.css','./scenes.js','./verses.js','./manifest.webmanifest','./nunito.woff2','./quran.woff2','./NOTICE.txt','./OFL-Amiri.txt','./OFL-Nunito.txt'];
 const urls = files.map(file => new URL(file,self.registration.scope).href);
 self.addEventListener('install',event=>event.waitUntil(
   caches.open(CACHE).then(cache=>cache.addAll(urls.map(url=>new Request(url,{cache:'reload'})))).then(()=>self.skipWaiting())
 ));
 self.addEventListener('activate',event=>event.waitUntil(
-  caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('star-journey-v1-') && key !== CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())
+  caches.keys().then(keys=>Promise.all(keys.filter(key=>(key.startsWith('star-journey-v1-') || key.startsWith('star-journey-v2-')) && key !== CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())
 ));
 self.addEventListener('fetch',event=>{
  const req=event.request;
