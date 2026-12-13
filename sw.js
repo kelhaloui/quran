@@ -1,0 +1,20 @@
+/* Only the app shell, fonts and text are cached. Recitation is streamed on request. */
+const CACHE = 'star-journey-v1-20261213-01';
+const files = ['./','./icon.svg','./app.js','./style.css','./scenes.js','./verses.js','./manifest.webmanifest','./nunito.woff2','./quran.woff2','./NOTICE.txt','./OFL-Amiri.txt','./OFL-Nunito.txt'];
+const urls = files.map(file => new URL(file,self.registration.scope).href);
+self.addEventListener('install',event=>event.waitUntil(
+  caches.open(CACHE).then(cache=>cache.addAll(urls.map(url=>new Request(url,{cache:'reload'})))).then(()=>self.skipWaiting())
+));
+self.addEventListener('activate',event=>event.waitUntil(
+  caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('star-journey-v1-') && key !== CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())
+));
+self.addEventListener('fetch',event=>{
+ const req=event.request;
+ if(req.method!=='GET')return;
+ const url=new URL(req.url);
+ if(url.origin!==self.location.origin)return;
+ url.search='';
+ const key=url.href===new URL('index.html',self.registration.scope).href?urls[0]:url.href;
+ if(!urls.includes(key))return;
+ event.respondWith(caches.open(CACHE).then(cache=>cache.match(key)).then(hit=>hit||fetch(req)));
+});

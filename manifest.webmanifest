@@ -1,0 +1,5 @@
+{
+ "name":"Little Ayah · The Star Journey","short_name":"Star Journey","display":"standalone",
+ "start_url":"./","scope":"./","theme_color":"#101836","background_color":"#101836",
+ "icons":[{"src":"./icon.svg","sizes":"any","type":"image/svg+xml"}]
+}
