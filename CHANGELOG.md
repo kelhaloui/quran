@@ -2,6 +2,13 @@
 
 [Open Little Ayah](https://kelhaloui.github.io/quran/) · [Why this approach](LEARNING.md)
 
+## 2.1.0 · 31 December 2026
+
+- Press **5** to hear a question, instruction or encouragement in Arabic. Press again to stop or cancel the request.
+- Choose automatic lesson prompts for each child in **Grown-ups**. Recitation takes priority and the guide leaves space for the child to repeat each ayah.
+- The 11 spoken prompts are separate from Al-Husary’s recitations. Qur’an text, saved practice and reciter sources are unchanged.
+- All 29 tests passed, including playback order, mute, cancellation and separate readers. Chromium played and decoded the guidance files with remote recitation simulated. Physical TV controls and live streaming remain untested.
+
 ## 2.0.0 · 13 December 2026
 
 ### A new way to learn a surah

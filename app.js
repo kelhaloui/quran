@@ -70,11 +70,68 @@ function focusOn(id){
   if(b&&b!==document.body){var rect=b.getBoundingClientRect();
     if(rect.bottom>window.innerHeight-6||rect.top<6)b.scrollIntoView({block:'nearest'});}
 }
+// Instruction prompts always use local MP3s. The reciter alone supplies every ayah.
+// The shared audio element prevents simultaneous speech and keeps TV play permission.
+var guideRun=0,guideQueued=false,guiding=false,guideTimer;
+function guideKey(){
+  if(view==='home')return 'home';
+  if(view!=='lesson'||!L)return '';
+  if(L.step==='done')return L.review?'review':L.b===chapter(L.c).verses.length?'finish':'done';
+  if((L.step==='link'||L.step==='recall')&&L.hint)return 'hint';
+  if(L.step==='answer'&&L.usedHint)return 'retry';
+  return /^(follow|link|answer|recall|check)$/.test(L.step)?L.step:'';
+}
+function guideButton(){
+  return btn('guide','<span class="lamp">5</span><span class="guide-label" lang="ar" dir="rtl">إِرْشَادٌ</span>','sound','sub guide-btn','aria-label="Hear Arabic guidance" title="Arabic guidance · 5" '+flag(false));
+}
+function guideState(){
+  var b=action('guide');if(!b)return;
+  b.setAttribute('aria-pressed',String(guiding||guideQueued));
+  b.setAttribute('aria-label',guiding?'Stop Arabic guidance':guideQueued?'Cancel Arabic guidance':'Hear Arabic guidance');
+  b.querySelector('.guide-label').textContent=guiding?'إِيقَافٌ':guideQueued?'بَعْدَ التِّلَاوَةِ':'إِرْشَادٌ';
+}
+function clearGuide(){
+  guideRun++;clearTimeout(guideTimer);guideQueued=false;
+  if(guiding){guiding=false;audio.stop();}
+  guideState();
+}
+function guideMuted(){return document.hidden||voice.muted||voice.volume===0;}
+function speakGuide(){
+  var prompt=guideKey();
+  if(playing||!prompt||guideMuted())return;
+  clearGuide();
+  audio.stop();
+  var run=guideRun;
+  function finish(error){
+    if(run!==guideRun||!guiding)return;
+    clearGuide();
+    if(error)notice('Press 5 to retry Arabic guidance.');
+  }
+  guiding=true;guideState();
+  voice.onended=function(){finish(false);};
+  voice.onerror=function(){finish(true);};
+  guideTimer=setTimeout(function(){finish(true);},17000);
+  try{
+    voice.src='./guide/'+prompt+'.mp3';
+    try{voice.defaultPlaybackRate=1;voice.playbackRate=1;}catch(ignored){}
+    var request=voice.play();
+    if(request&&request.then)request.then(null,function(){finish(true);});
+  }catch(err){finish(true);}
+}
+function requestGuide(){
+  if(!guideKey())return;
+  if(guiding||guideQueued){clearGuide();return;}
+  if(guideMuted()){notice('Sound is off.');return;}
+  if(playing){
+    guideQueued=true;guideState();
+    notice('Arabic guidance will follow the recitation.');
+  }else speakGuide();
+}
 function stop(){
-  audio.stop();playing=false;playType='';
+  clearGuide();audio.stop();playing=false;playType='';
   var highlighted=root.querySelector('.line.lit');if(highlighted)highlighted.classList.remove('lit');
 }
-function seal(){return '<span class="source">v2.0.0 &nbsp;·&nbsp; Qur’an text by <a href="https://tanzil.net/" target="_blank" rel="noopener noreferrer">Tanzil Project</a></span>';}
+function seal(){return '<span class="source">v2.1.0 &nbsp;·&nbsp; Qur’an text by <a href="https://tanzil.net/" target="_blank" rel="noopener noreferrer">Tanzil Project</a></span>';}
 function logo(){return '<button class="brand" data-action="home" aria-label="Home"><img src="icon.svg" alt="">little ayah</button>';}
 function who(){return btn('people',avatar(saved.who)+nameOf(saved.who)+'<span class="switch" aria-hidden="true">⌄</span>','','user','title="Switch reader"');}
 function top(content){
@@ -103,7 +160,7 @@ function goHome(){
   if(resume&&resume.c===c)pair=[resume.a,resume.b];
   var today=P.day(),due=P.reviews(p).some(function(k){return p.review[k].due<=today;});
   var homeLink=location.protocol==='https:'?hot(0,'My apps','small'):'';
-  show('home',top(homeLink+who()+btn('settings','<span>Grown-ups</span>','tune','sub','aria-label="Grown-ups"'))+
+  show('home',top(homeLink+guideButton()+who()+btn('settings','<span>Grown-ups</span>','tune','sub','aria-label="Grown-ups"'))+
     '<main class="welcome"><p class="kicker">'+icon('spark')+' The Star Journey &nbsp; / &nbsp; Juz Amma</p>'+
     '<h1>Let’s recite<span>.</span></h1>'+
     '<section class="today"><div class="overline">'+(p.started?'Pick up where you left off':'Your first part')+'</div>'+
@@ -159,11 +216,12 @@ function settings(prefer){
     '<div>Ayahs in a part'+btn('size','Up to '+p.size,'','sub')+'</div>'+
     '<div>Listen to a part'+btn('repeat',p.repeat===1?'Once':p.repeat+' times','','sub')+'</div>'+
     '<div>Listening speed'+btn('rate',p.slow?'Slower':'Normal','','sub')+'</div>'+
-    '<p>Names and practice stay in this browser. Each child can pick a different picture.</p></section>'+
+    '<div>Arabic guidance'+btn('autoGuide',p.autoGuide?'Automatic':'On demand','','sub',flag(p.autoGuide))+'</div>'+
+    '<p>Press <b>5</b> for the Arabic guide. Automatic guidance follows the reciter. Names and practice stay in this browser.</p></section>'+
     '<section><h2>Practise together first</h2><p>Follow the reciter, then use <b>Copy me</b> to leave time to repeat. Listen to one ayah and say the next. Wait before asking for its first word.</p>'+
     '<p>Use <b>Check</b> to compare. Come back to <b>My review</b> another day. Stars count practice, not accuracy.</p>'+
     '<p>Al-Husary’s audio needs internet. This app never records or grades your child. Ask a teacher to check pronunciation, stops and tajwīd.</p>'+
-    '<p class="fine">The Star Journey · v2.0.0 &nbsp; <a href="./NOTICE.txt" target="_blank" rel="noopener">Text licence</a></p></section></div>';
+    '<p class="fine">The Star Journey · v2.1.0 &nbsp; <a href="./NOTICE.txt" target="_blank" rel="noopener">Text licence</a></p></section></div>';
   show('settings',subpage('Grown-ups','Set up a short, quiet practice.',lines,['Back','Done','Part size','Switch reader'],who()),
     ['home','home','size','people'],prefer||'key-1');
 }
@@ -301,7 +359,7 @@ function lesson(autoplay){
   var saveKey=L.c+':'+(pair?L.t:L.a),pinned=p.review[saveKey]&&p.review[saveKey].pinned;
   var caption=L.review?'My review':'Part '+numPart+' of '+many;
   var label=name(L.c)+' <span>·</span> '+(pair?num(L.t-1,L.t):here);
-  var head='<header class="top lesson-top">'+btn('home','Home','home','sub')+
+  var head='<header class="top lesson-top"><div class="lesson-tools">'+btn('home','Home','home','sub')+guideButton()+'</div>'+
     '<div class="lesson-name">'+label+span(s.arabic)+'</div>'+
     '<div class="topright">'+btn('pin',pinned?'Saved':'Save','bookmark','sub pin',flag(pinned))+
     btn(L.review?'reviews':'parts',caption,'dots','sub')+'</div></header>';
@@ -316,6 +374,7 @@ function lesson(autoplay){
   show('lesson',head+body+bar(labels),[done?'home':'back',greenAction,'sound',blueAction],'key-1');
   L.label=yellow;L.blue=blue;
   if(autoplay&&L.step!=='recall'&&!done)listen(false);
+  else if(p.autoGuide&&(L.step==='recall'||done||L.hint))speakGuide();
 }
 
 
@@ -382,6 +441,8 @@ function listen(echo){
   else numbers=P.range(L.a,L.b);
   if(!isBook&&L.step==='recall')P.range(L.a,L.b).forEach(function(n){mark(n,'hint');});
   playing=true;playType=echo?'echo':'normal';
+  guideQueued=!!(p.autoGuide&&!isBook&&!echo&&L.step!=='done'&&!guideMuted());
+  guideState();
   updateLabel(2,'Stop');
   if(echo)updateLabel(3,'Stop copying');
   audio.play(s,numbers,{rate:p.slow?0.85:1,echo:echo,repeat:!isBook&&L.step==='follow'&&!echo?p.repeat:1,
@@ -393,10 +454,14 @@ function listen(echo){
     },
     onGap:function(n){status('Your turn  ·  Repeat ayah '+n+' aloud.');},
     onEnd:function(){
+      var after=guideQueued;
+      clearGuide();
       if(isBook)bookFocus(1,true);
       resetAudio(isBook?'End of this reading.':L.step==='link'?'Your turn. Say ayah '+L.t+'.':L.step==='follow'?'Ready? Choose Your turn.':'Compare what you said with the words.');
+      if(after)speakGuide();
     },
     onError:function(n,why){
+      clearGuide();
       resetAudio(why==='blocked'?'Press Listen to play the recitation.':'Audio could not load. Try again or read the words.');
     }
   });
@@ -464,6 +529,8 @@ function act(id){
   case 'person':saved.who=n;p=saved.people[n];save();goHome();break;
   case 'settings':settings();break;
   case 'size':p.size=p.size===4?2:p.size+1;p.resume=null;save();settings('size');break;
+  case 'autoGuide':p.autoGuide=!p.autoGuide;save();settings('autoGuide');break;
+  case 'guide':requestGuide();break;
   case 'rate':p.slow=!p.slow;save();settings('rate');break;
   case 'repeat':p.repeat=p.repeat===3?1:p.repeat+1;save();settings('repeat');break;
   case 'sound':listen(false);break;
@@ -497,6 +564,9 @@ document.addEventListener('keydown',function(e){
     if(k===13||k===27||k===40){e.preventDefault();focusOn('size');}
     return;
   }
+  if(!e.shiftKey&&(k===53||k===101||code==='5'||e.code==='Digit5'||e.code==='Numpad5')&&guideKey()){
+    e.preventDefault();if(!e.repeat)requestGuide();return;
+  }
   var idx=window.remoteColour(e);
   document.documentElement.classList.add('keys');
   if(idx>=0){
@@ -514,7 +584,7 @@ document.addEventListener('keydown',function(e){
 document.addEventListener('keyup',function(e){if(window.remoteColour(e)===activeKey)activeKey=-1;},true);
 window.addEventListener('blur',function(){activeKey=-1;});
 document.addEventListener('pointerdown',function(){document.documentElement.classList.remove('keys');});
-document.addEventListener('visibilitychange',function(){if(document.hidden&&playing){stop();resetAudio();}});
+document.addEventListener('visibilitychange',function(){if(document.hidden&&(playing||guiding)){stop();resetAudio();}});
 window.addEventListener('pagehide',function(){stop();});
 if(location.protocol==='https:'||location.hostname==='127.0.0.1'){
   try{history.replaceState({landing:true},'',location.href);

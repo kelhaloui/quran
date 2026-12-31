@@ -268,3 +268,27 @@ footer a{color:inherit;text-underline-offset:3px}
   .paper.dense .verse{font-size:min(1.95rem,4.34vh)}
 }
 @media(max-width:480px){.topright .user{font-size:.79rem}.pin .i{display:none}}
+
+/* The guide is a separate instruction channel on remote key 5. */
+.lesson-tools{display:flex;align-items:center;gap:.56rem}
+.top .guide-btn{padding:.28rem .82rem;gap:.45rem;white-space:nowrap}
+.guide-btn .lamp{background:#caecff;color:#11375a}
+.guide-btn .guide-label,.home .guide-btn .guide-label{font-family:Quran,Arial,sans-serif;display:inline-block;font-size:1.05rem;line-height:1.84}
+.home .guide-btn .lamp{display:inline-grid}
+.guide-btn[aria-pressed=true]{background:#124857}
+@media(max-width:900px){
+  .lesson-tools,.lesson .topright{gap:.43rem}
+  .lesson-top .guide-btn,.home .guide-btn{padding:.28rem .64rem}
+}
+@media(max-width:680px),(max-aspect-ratio:4/5){
+  .home .top .guide-btn{position:absolute;top:3.5rem;right:0}
+  .lesson-tools,.lesson .topright{gap:.4rem}
+  .lesson-tools .sub,.lesson-top .topright .sub{padding:.28rem .64rem;gap:.35rem}
+}
+@media(max-width:500px){
+  .lesson-top .guide-btn .guide-label,.lesson-top .topright .i,.lesson-tools button:first-child .i{display:none}
+  .lesson-top .topright .pin{padding:.28rem .55rem}
+}
+@media(max-width:360px){
+  .lesson .lesson-top{justify-content:center}
+}

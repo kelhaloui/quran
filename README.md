@@ -1,8 +1,8 @@
-# Little Ayah · The Star Journey 2.0
+# Little Ayah · The Star Journey 2.1
 
 [Open the Qur’an app](https://kelhaloui.github.io/quran/) · [My apps](https://kelhaloui.github.io/) · [Guide for families and sources](LEARNING.md) · [Release notes](CHANGELOG.md)
 
-Practise all 37 surahs of Juz Amma in short, connected passages. The first screen opens Al-Mutaffifin for a new reader. Choose the picture at the top to switch between four readers on the same TV. **Grown-ups** sets the nickname, listening speed, repetitions and maximum part size for the current reader.
+Practise all 37 surahs of Juz Amma in short, connected passages. The first screen opens Al-Mutaffifin for a new reader. Choose the picture at the top to switch between four readers on the same TV. **Grown-ups** sets the nickname, listening speed, repetitions, maximum part size and Arabic guidance for the current reader.
 
 ## A child’s first turn
 
@@ -21,6 +21,13 @@ The coloured dots on each screen match the remote. The arrows and OK always work
 | 🟢 Green or 2 | Start or continue | Check or move on |
 | 🟡 Yellow or 3 | My review | Listen or stop |
 | 🔵 Blue or 4 | All 37 surahs | Copy, reveal a clue or retry |
+| 5 or إِرْشَادٌ | Hear how to begin | Hear the Arabic question or instruction |
+
+### Arabic guidance
+
+Press **5** on the home screen or in a lesson. If a recitation is playing, the guide waits until the end. Press **5** again to cancel or stop the guide. To hear lesson prompts automatically, open **Grown-ups → Arabic guidance** and choose **Automatic**. Each reader starts with **On demand**. Copy me pauses stay quiet.
+
+The 11 [spoken prompts](guide/prompts.json) use the Hamed Arabic voice (ar-SA-HamedNeural) generated with edge-tts. The app plays these MP3s directly from this site. No personal information goes to a speech generator. Only Sheikh Mahmoud Khalil Al-Husary’s recordings are used for the Qur’an.
 
 **Whole surah** has three views. Use green to switch between the full text, opening words and hidden words. Yellow plays from the highlighted ayah. **Practise here** opens the short part containing it. In **My review**, try an opening with the preceding ayah as a cue. **Save** adds a bookmark. A star beside **My review** means something is due today.
 
@@ -38,4 +45,4 @@ The text can be cached after a successful online visit in browsers that support 
 
 ## Testing
 
-Serve this folder as a static site. No dependencies or login are required. With Node.js 22 or later, run `node --test tests/*.test.cjs`. The tests cover the text hash and cue prefixes, all 527 neighbouring pairs, remote navigation, separate readers, saved progress, calendar reviews and audio behaviour using mock media. Change the service worker cache identifier whenever the published files change.
+Serve this folder as a static site. No dependencies or login are required. With Node.js 22 or later, run `node --test tests/*.test.cjs`. The tests cover the text hash and cue prefixes, all 527 neighbouring pairs, remote navigation, separate readers, saved progress, calendar reviews, guidance controls, MP3 headers and audio behaviour using mock media. Change the service worker cache identifier whenever the published files change.

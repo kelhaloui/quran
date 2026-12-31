@@ -208,7 +208,7 @@ test('green alone joins the first three ayahs, then carries the end into the nex
   assert.equal(g.state.view,'home');
   assert.equal(g.focus,'key-1');
   assert.match(g.text,/Al-Mutaffifin/);
-  assert.match(g.text,/v2\.0\.0/);
+  assert.match(g.text,/v2\.1\.0/);
   assert.equal(g.state.keys[1],'resume');
   g.green();g.part('follow',1,3);
   assert.equal(g.lesson.c,83);
@@ -443,4 +443,49 @@ test('each of the 37 surahs can be completed with green, with all 527 links and 
   }
   assert.equal(pairs,527);
   assert.equal(stars,564);
+});
+
+test('5 requests instructions without interrupting recitation, exposing a word or changing stars',()=>{
+  const g=browser(), five=()=>g.document.emit('keydown',{key:'5',target:g.document.activeElement,preventDefault(){}});
+  five(); assert.equal(g.voice.src,'./guide/home.mp3');
+  const stale=g.voice.onended;
+  g.green();g.part('follow',1,3);stale();
+  assert.match(g.voice.src,/083001\.mp3$/);
+  five(); assert.equal(g.action('guide').getAttribute('aria-pressed'),'true');
+  g.finishAudio();
+  assert.deepEqual(g.req.slice(-4),[1,2,3].map(n=>'https://everyayah.com/data/Husary_128kbps/08300'+n+'.mp3').concat('./guide/follow.mp3'));
+  assert.equal(g.voice.src,'./guide/follow.mp3');
+  assert.equal(g.state.playing,false);
+  g.green();five();g.finishAudio();assert.deepEqual(g.req.slice(-2),['https://everyayah.com/data/Husary_128kbps/083001.mp3','./guide/link.mp3']);
+  assert.equal(g.voice.src,'./guide/link.mp3');assert.equal(g.lines[1][1],'');
+  g.voice.onended();assert.equal(g.action('guide').getAttribute('aria-pressed'),'false');
+  g.blue();g.press('guide');assert.equal(g.voice.src,'./guide/hint.mp3');
+  assert.deepEqual(g.profile.stars,[]);
+  g.green();g.finishAudio();g.press('guide');assert.equal(g.voice.src,'./guide/retry.mp3');
+  g.press('guide');assert(!g.voice.src);
+});
+test('Arabic help stays off by default. Automatic questions follow the reciter and respect mute, profile and navigation',()=>{
+  const g=browser();g.green();g.finishAudio();assert(!g.voice.src);g.press('home');
+  g.press('settings');g.press('autoGuide');g.green();g.green();
+  g.finishAudio();assert.equal(g.voice.src,'./guide/follow.mp3');
+  g.green();g.finishAudio();assert.equal(g.voice.src,'./guide/link.mp3');
+  g.green();g.finishAudio();assert.equal(g.voice.src,'./guide/answer.mp3');
+  g.green();g.press('guide');g.finishAudio();assert(!g.voice.src);
+  g.voice.muted=true;g.green();g.finishAudio();assert(!g.voice.src);
+  g.press('guide');assert(!g.voice.src);
+  g.voice.muted=false;g.green();g.part('recall',1,3);assert.equal(g.voice.src,'./guide/recall.mp3');
+  g.green();g.finishAudio();assert.equal(g.voice.src,'./guide/check.mp3');
+  g.green();assert.equal(g.voice.src,'./guide/done.mp3');
+  g.press('home');assert(!g.voice.src);g.press('people');g.press('person-1');assert(!g.profile.autoGuide);
+});
+test('copy pauses stay quiet, failed guidance is recoverable, only valid clips ship',()=>{
+  const g=browser();g.green();g.blue();g.press('guide');g.voice.onended();
+  assert(g.state.playing);assert(!String(g.voice.src).includes('guide/'));
+  g.yellow();g.press('guide');g.voice.onerror();assert(!g.voice.src);
+  g.press('guide');assert.equal(g.voice.src,'./guide/follow.mp3');
+  g.document.hidden=true;g.document.emit('visibilitychange');assert(!g.voice.src);
+  for(const k of ['home','follow','link','hint','answer','retry','recall','check','done','review','finish']){
+    const bytes=fs.readFileSync(path.join(__dirname,'..','guide',k+'.mp3'));
+    assert(bytes.length>1000 && bytes[0]===255 && (bytes[1]&224)===224,k);
+  }
 });
