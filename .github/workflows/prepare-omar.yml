@@ -1,0 +1,117 @@
+name: Prepare The Star Journey 2.1.1 with Omar as Arabic guide
+on:
+  push:
+    branches: ['build/omar-update-20270101']
+    paths: ['.github/workflows/prepare-omar.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out the current published revision
+        uses: actions/checkout@v4
+        with:
+          ref: be6e1f319b1d6a88ace7f8e71b603ef7aab9ced3
+          path: site
+      - name: Load the two verified public voice folders
+        uses: actions/checkout@v4
+        with:
+          repository: kelhaloui/kelhaloui.github.io
+          ref: 4f04fafda8af12ce0c214fe52da07e2e8fd69918
+          path: media
+          sparse-checkout: |
+            omar-transfer
+          persist-credentials: false
+      - name: Verify all 585 sound files
+        working-directory: media/omar-transfer
+        run: sha256sum --quiet -c SHA256SUMS.txt
+      - name: Select Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Apply Omar MP3s and run app checks
+        working-directory: site
+        env:
+          PACK: ${{ github.workspace }}/media/omar-transfer
+        run: |
+          set -euo pipefail
+          python3 -u - <<'PY'
+          """Apply the verified Omar guide to The Star Journey at its 2.1.0 revision."""
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          import re
+
+          overlay = Path(os.environ["PACK"]) / "quran" / "guide"
+          guide = Path("guide")
+          old = "2.1.0"
+          new = "2.1.1"
+          prompts = json.loads((guide / "prompts.json").read_text(encoding="utf-8"))
+          names = {key + ".mp3" for key in prompts}
+          assert len(names) == 11
+          assert {p.name for p in overlay.glob("*.mp3")} == names
+          assert {p.name for p in guide.glob("*.mp3")} == names
+          hash_file = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
+          untouched = {p: hash_file(p) for p in (Path("recite.js"), Path("verses.js"), Path("plan.js"), guide / "prompts.json")}
+
+          patches = {}
+          def change(name, before, after, count=1):
+              f = Path(name)
+              s = patches.get(f) or f.read_text(encoding="utf-8")
+              assert s.count(before) == count, (name, before, s.count(before))
+              patches[f] = s.replace(before, after)
+
+          change("index.html", old, new, 3)
+          change("index.html", "The Star Journey 2.1</title>", "The Star Journey 2.1.1</title>")
+          change("app.js", "v" + old, "v" + new, 2)
+          change("app.js", "voice.src='./guide/'+prompt+'.mp3';", "voice.src='./guide/'+prompt+'.mp3?v=" + new + "';")
+          change("sw.js", "star-journey-v2-" + old + "-01", "star-journey-v2-" + new + "-01")
+          change("README.md", "The Star Journey 2.1\n", "The Star Journey 2.1.1\n")
+          change("README.md", "Hamed Arabic voice (ar-SA-HamedNeural)", "Omar Arabic voice (ar-LY-OmarNeural)")
+          heading = "## 2.1.0 · 31 December 2026"
+          change("CHANGELOG.md", heading, """## 2.1.1 · 1 January 2027
+
+          - Omar now reads all 11 Arabic instructions and encouragements. Press **5** to hear the guide.
+          - Updated the app cache and guide URLs so returning readers hear the new recordings. Al-Husary’s recitations, Qur’an text, reader settings and saved progress are unchanged.
+
+          """ + heading)
+
+          tests = Path("tests/journey.test.cjs")
+          spec = tests.read_text(encoding="utf-8")
+          patched, changes = re.subn(r"(?<=')\./guide/([a-z]+)\.mp3(?=')", lambda m: m[0] + "?v=" + new, spec)
+          assert changes >= 11, changes
+          patches[tests] = patched
+
+          clips = {}
+          for name in sorted(names):
+              data = (overlay / name).read_bytes()
+              assert len(data) > 1000 and data[0] == 255 and (data[1] & 224) == 224, name
+              assert (guide / name).read_bytes() != data, name
+              clips[name] = data
+          assert len(set(clips.values())) == 11
+          for f, s in patches.items():
+              f.write_text(s, encoding="utf-8")
+          for name, data in clips.items():
+              f = guide / name
+              f.write_bytes(data)
+              assert hash_file(f) == hash_file(overlay / name)
+          for f, original in untouched.items():
+              assert hash_file(f) == original, f
+          print("Star Journey 2.1.1: updated 11 Omar guide MP3s, verified unchanged recitation, text, prompts and plan")
+          PY
+          node --test tests/*.test.cjs
+      - name: Stage a clean release branch
+        working-directory: site
+        run: |
+          set -euo pipefail
+          git add -u -- .
+          git diff --cached --check
+          git diff --cached --shortstat
+          git diff --cached --name-only | grep -v '\.mp3$' || true
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "The Star Journey 2.1.1 with Omar as Arabic guide"
+          git push origin HEAD:refs/heads/release/omar-arabic-20270101
+          echo "PREPARED $(git rev-parse HEAD)"
