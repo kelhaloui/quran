@@ -2,6 +2,11 @@
 
 [Open Little Ayah](https://kelhaloui.github.io/quran/) · [Why this approach](LEARNING.md)
 
+## 2.1.1 · 1 January 2027
+
+- Omar now reads all 11 Arabic instructions and encouragements. Press **5** to hear the guide.
+- Updated the app cache and guide URLs so returning readers hear the new recordings. Al-Husary’s recitations, Qur’an text, reader settings and saved progress are unchanged.
+
 ## 2.1.0 · 31 December 2026
 
 - Press **5** to hear a question, instruction or encouragement in Arabic. Press again to stop or cancel the request.

@@ -1,5 +1,5 @@
 /* Recitation streams from the reciter’s providers. Guide MP3s are fetched separately. */
-const CACHE = 'star-journey-v2-2.1.0-01';
+const CACHE = 'star-journey-v2-2.1.1-01';
 const files = ['./','./icon.svg','./app.js','./plan.js','./recite.js','./colours.js','./style.css','./scenes.js','./verses.js','./manifest.webmanifest','./nunito.woff2','./quran.woff2','./NOTICE.txt','./OFL-Amiri.txt','./OFL-Nunito.txt'];
 const urls = files.map(file => new URL(file,self.registration.scope).href);
 self.addEventListener('install',event=>event.waitUntil(
