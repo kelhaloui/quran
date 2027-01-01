@@ -84,7 +84,8 @@ jobs:
           spec = tests.read_text(encoding="utf-8")
           patched, changes = re.subn(r"(?<=')\./guide/([a-z]+)\.mp3(?=')", lambda m: m[0] + "?v=" + new, spec)
           assert changes >= 11, changes
-          patches[tests] = patched
+          assert r'v2\.1\.0' in patched
+          patches[tests] = patched.replace(r'v2\.1\.0',r'v2\.1\.1')
 
           clips = {}
           for name in sorted(names):
