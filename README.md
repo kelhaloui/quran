@@ -1,4 +1,4 @@
-# Little Ayah · The Star Journey 2.1
+# Little Ayah · The Star Journey 2.1.1
 
 [Open the Qur’an app](https://kelhaloui.github.io/quran/) · [My apps](https://kelhaloui.github.io/) · [Guide for families and sources](LEARNING.md) · [Release notes](CHANGELOG.md)
 
@@ -27,7 +27,7 @@ The coloured dots on each screen match the remote. The arrows and OK always work
 
 Press **5** on the home screen or in a lesson. If a recitation is playing, the guide waits until the end. Press **5** again to cancel or stop the guide. To hear lesson prompts automatically, open **Grown-ups → Arabic guidance** and choose **Automatic**. Each reader starts with **On demand**. Copy me pauses stay quiet.
 
-The 11 [spoken prompts](guide/prompts.json) use the Hamed Arabic voice (ar-SA-HamedNeural) generated with edge-tts. The app plays these MP3s directly from this site. No personal information goes to a speech generator. Only Sheikh Mahmoud Khalil Al-Husary’s recordings are used for the Qur’an.
+The 11 [spoken prompts](guide/prompts.json) use the Omar Arabic voice (ar-LY-OmarNeural) generated with edge-tts. The app plays these MP3s directly from this site. No personal information goes to a speech generator. Only Sheikh Mahmoud Khalil Al-Husary’s recordings are used for the Qur’an.
 
 **Whole surah** has three views. Use green to switch between the full text, opening words and hidden words. Yellow plays from the highlighted ayah. **Practise here** opens the short part containing it. In **My review**, try an opening with the preceding ayah as a cue. **Save** adds a bookmark. A star beside **My review** means something is due today.
 

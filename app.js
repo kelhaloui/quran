@@ -112,7 +112,7 @@ function speakGuide(){
   voice.onerror=function(){finish(true);};
   guideTimer=setTimeout(function(){finish(true);},17000);
   try{
-    voice.src='./guide/'+prompt+'.mp3';
+    voice.src='./guide/'+prompt+'.mp3?v=2.1.1';
     try{voice.defaultPlaybackRate=1;voice.playbackRate=1;}catch(ignored){}
     var request=voice.play();
     if(request&&request.then)request.then(null,function(){finish(true);});
@@ -131,7 +131,7 @@ function stop(){
   clearGuide();audio.stop();playing=false;playType='';
   var highlighted=root.querySelector('.line.lit');if(highlighted)highlighted.classList.remove('lit');
 }
-function seal(){return '<span class="source">v2.1.0 &nbsp;·&nbsp; Qur’an text by <a href="https://tanzil.net/" target="_blank" rel="noopener noreferrer">Tanzil Project</a></span>';}
+function seal(){return '<span class="source">v2.1.1 &nbsp;·&nbsp; Qur’an text by <a href="https://tanzil.net/" target="_blank" rel="noopener noreferrer">Tanzil Project</a></span>';}
 function logo(){return '<button class="brand" data-action="home" aria-label="Home"><img src="icon.svg" alt="">little ayah</button>';}
 function who(){return btn('people',avatar(saved.who)+nameOf(saved.who)+'<span class="switch" aria-hidden="true">⌄</span>','','user','title="Switch reader"');}
 function top(content){
@@ -221,7 +221,7 @@ function settings(prefer){
     '<section><h2>Practise together first</h2><p>Follow the reciter, then use <b>Copy me</b> to leave time to repeat. Listen to one ayah and say the next. Wait before asking for its first word.</p>'+
     '<p>Use <b>Check</b> to compare. Come back to <b>My review</b> another day. Stars count practice, not accuracy.</p>'+
     '<p>Al-Husary’s audio needs internet. This app never records or grades your child. Ask a teacher to check pronunciation, stops and tajwīd.</p>'+
-    '<p class="fine">The Star Journey · v2.1.0 &nbsp; <a href="./NOTICE.txt" target="_blank" rel="noopener">Text licence</a></p></section></div>';
+    '<p class="fine">The Star Journey · v2.1.1 &nbsp; <a href="./NOTICE.txt" target="_blank" rel="noopener">Text licence</a></p></section></div>';
   show('settings',subpage('Grown-ups','Set up a short, quiet practice.',lines,['Back','Done','Part size','Switch reader'],who()),
     ['home','home','size','people'],prefer||'key-1');
 }
